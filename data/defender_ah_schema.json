@@ -1,0 +1,307 @@
+{
+  "tables": [
+    {
+      "name": "DeviceInfo",
+      "columns": [
+        {"name": "Timestamp", "type": "datetime", "description": "Date and time the record was generated"},
+        {"name": "DeviceId", "type": "string", "description": "Unique identifier for the device in the service"},
+        {"name": "DeviceName", "type": "string", "description": "Fully qualified domain name (FQDN) of the device"},
+        {"name": "ClientVersion", "type": "string", "description": "Version of the endpoint agent or sensor running on the device"},
+        {"name": "PublicIP", "type": "string", "description": "Public IP address used by the device to connect to the service"},
+        {"name": "OSArchitecture", "type": "string", "description": "Architecture of the operating system running on the device"},
+        {"name": "OSPlatform", "type": "string", "description": "Platform of the operating system running on the device"},
+        {"name": "OSBuild", "type": "string", "description": "Build version of the operating system running on the device"},
+        {"name": "MachineGroup", "type": "string", "description": "Machine group of the device"},
+        {"name": "OnboardingStatus", "type": "string", "description": "Onboarding status of the device"},
+        {"name": "IsExcluded", "type": "boolean", "description": "Indicates whether the device is excluded from the service"},
+        {"name": "ExclusionReason", "type": "string", "description": "Explains why the device was excluded from the service"}
+      ]
+    },
+    {
+      "name": "DeviceEvents",
+      "columns": [
+        {"name": "Timestamp", "type": "datetime", "description": "Date and time the event was recorded"},
+        {"name": "DeviceId", "type": "string", "description": "Unique identifier for the device in the service"},
+        {"name": "DeviceName", "type": "string", "description": "Fully qualified domain name (FQDN) of the device"},
+        {"name": "ActionType", "type": "string", "description": "Type of activity that triggered the event"},
+        {"name": "FileName", "type": "string", "description": "Name of the file that the recorded action was applied to"},
+        {"name": "FolderPath", "type": "string", "description": "Folder containing the file that the recorded action was applied to"},
+        {"name": "SHA1", "type": "string", "description": "SHA-1 hash of the file that the recorded action was applied to"},
+        {"name": "SHA256", "type": "string", "description": "SHA-256 hash of the file that the recorded action was applied to"},
+        {"name": "InitiatingProcessFileName", "type": "string", "description": "Name of the process that initiated the event"},
+        {"name": "InitiatingProcessCommandLine", "type": "string", "description": "Command line used to run the process that initiated the event"},
+        {"name": "InitiatingProcessAccountName", "type": "string", "description": "User name of the account that ran the process responsible for the event"},
+        {"name": "RemoteIP", "type": "string", "description": "IP address that was being connected to"},
+        {"name": "RemoteUrl", "type": "string", "description": "URL or fully qualified domain name (FQDN) that was being connected to"},
+        {"name": "AdditionalFields", "type": "string", "description": "Additional information about the event in JSON array format"},
+        {"name": "ReportId", "type": "long", "description": "Event identifier that is unique among events on a specific device"}
+      ]
+    },
+    {
+      "name": "DeviceProcessEvents",
+      "columns": [
+        {"name": "Timestamp", "type": "datetime", "description": "Date and time the process event was recorded"},
+        {"name": "DeviceId", "type": "string", "description": "Unique identifier for the device in the service"},
+        {"name": "DeviceName", "type": "string", "description": "Fully qualified domain name (FQDN) of the device"},
+        {"name": "ActionType", "type": "string", "description": "Type of activity that triggered the event"},
+        {"name": "FileName", "type": "string", "description": "Name of the process's image file"},
+        {"name": "FolderPath", "type": "string", "description": "Folder containing the process's image file"},
+        {"name": "SHA1", "type": "string", "description": "SHA-1 hash of the process's image file"},
+        {"name": "SHA256", "type": "string", "description": "SHA-256 hash of the process's image file"},
+        {"name": "MD5", "type": "string", "description": "MD5 hash of the process's image file"},
+        {"name": "FileSize", "type": "long", "description": "Size of the file in bytes"},
+        {"name": "ProcessId", "type": "long", "description": "Process ID (PID) of the newly created process"},
+        {"name": "ProcessCommandLine", "type": "string", "description": "Command line used to create the new process"},
+        {"name": "ProcessCreationTime", "type": "datetime", "description": "Date and time the process was created"},
+        {"name": "AccountDomain", "type": "string", "description": "Domain of the account that ran the process"},
+        {"name": "AccountName", "type": "string", "description": "User name of the account that ran the process"},
+        {"name": "AccountSid", "type": "string", "description": "Security Identifier (SID) of the account that ran the process"},
+        {"name": "AccountUpn", "type": "string", "description": "User principal name (UPN) of the account that ran the process"},
+        {"name": "InitiatingProcessFileName", "type": "string", "description": "Name of the parent process's image file"},
+        {"name": "InitiatingProcessId", "type": "long", "description": "Process ID (PID) of the parent process"},
+        {"name": "InitiatingProcessCommandLine", "type": "string", "description": "Command line used to create the parent process"},
+        {"name": "InitiatingProcessAccountName", "type": "string", "description": "User name of the account that ran the parent process"},
+        {"name": "InitiatingProcessParentFileName", "type": "string", "description": "Name of the grandparent process's image file"},
+        {"name": "ReportId", "type": "long", "description": "Event identifier that is unique among events on a specific device"}
+      ]
+    },
+    {
+      "name": "DeviceNetworkEvents",
+      "columns": [
+        {"name": "Timestamp", "type": "datetime", "description": "Date and time the network event was recorded"},
+        {"name": "DeviceId", "type": "string", "description": "Unique identifier for the device in the service"},
+        {"name": "DeviceName", "type": "string", "description": "Fully qualified domain name (FQDN) of the device"},
+        {"name": "ActionType", "type": "string", "description": "Type of activity that triggered the event"},
+        {"name": "RemoteIP", "type": "string", "description": "IP address that was being connected to"},
+        {"name": "RemotePort", "type": "int", "description": "TCP port on the remote device that was being connected to"},
+        {"name": "RemoteUrl", "type": "string", "description": "URL or fully qualified domain name (FQDN) that was being connected to"},
+        {"name": "LocalIP", "type": "string", "description": "IP address assigned to the local device that was used during the connection"},
+        {"name": "LocalPort", "type": "int", "description": "TCP port on the local device that was used during the connection"},
+        {"name": "Protocol", "type": "string", "description": "Protocol used during the communication"},
+        {"name": "InitiatingProcessFileName", "type": "string", "description": "Name of the process that initiated the network connection"},
+        {"name": "InitiatingProcessCommandLine", "type": "string", "description": "Command line used to run the process that initiated the network connection"},
+        {"name": "InitiatingProcessAccountName", "type": "string", "description": "User name of the account that ran the process responsible for the network connection"},
+        {"name": "ReportId", "type": "long", "description": "Event identifier that is unique among events on a specific device"}
+      ]
+    },
+    {
+      "name": "DeviceFileEvents",
+      "columns": [
+        {"name": "Timestamp", "type": "datetime", "description": "Date and time the file event was recorded"},
+        {"name": "DeviceId", "type": "string", "description": "Unique identifier for the device in the service"},
+        {"name": "DeviceName", "type": "string", "description": "Fully qualified domain name (FQDN) of the device"},
+        {"name": "ActionType", "type": "string", "description": "Type of activity that triggered the event"},
+        {"name": "FileName", "type": "string", "description": "Name of the file that the recorded action was applied to"},
+        {"name": "FolderPath", "type": "string", "description": "Folder containing the file that the recorded action was applied to"},
+        {"name": "SHA1", "type": "string", "description": "SHA-1 hash of the file that the recorded action was applied to"},
+        {"name": "SHA256", "type": "string", "description": "SHA-256 hash of the file that the recorded action was applied to"},
+        {"name": "MD5", "type": "string", "description": "MD5 hash of the file that the recorded action was applied to"},
+        {"name": "FileSize", "type": "long", "description": "Size of the file in bytes"},
+        {"name": "PreviousFileName", "type": "string", "description": "Original name of the file that was renamed as a result of the action"},
+        {"name": "InitiatingProcessFileName", "type": "string", "description": "Name of the process that initiated the file event"},
+        {"name": "InitiatingProcessCommandLine", "type": "string", "description": "Command line used to run the process that initiated the file event"},
+        {"name": "InitiatingProcessAccountName", "type": "string", "description": "User name of the account that ran the process responsible for the file event"},
+        {"name": "ReportId", "type": "long", "description": "Event identifier that is unique among events on a specific device"}
+      ]
+    },
+    {
+      "name": "DeviceRegistryEvents",
+      "columns": [
+        {"name": "Timestamp", "type": "datetime", "description": "Date and time the registry event was recorded"},
+        {"name": "DeviceId", "type": "string", "description": "Unique identifier for the device in the service"},
+        {"name": "DeviceName", "type": "string", "description": "Fully qualified domain name (FQDN) of the device"},
+        {"name": "ActionType", "type": "string", "description": "Type of activity that triggered the event"},
+        {"name": "RegistryKey", "type": "string", "description": "Registry key that the recorded action was applied to"},
+        {"name": "RegistryValueType", "type": "string", "description": "Data type, such as binary or string, of the registry value that the recorded action was applied to"},
+        {"name": "RegistryValueName", "type": "string", "description": "Name of the registry value that the recorded action was applied to"},
+        {"name": "RegistryValueData", "type": "string", "description": "Data of the registry value that the recorded action was applied to"},
+        {"name": "PreviousRegistryKey", "type": "string", "description": "Original registry key before it was modified"},
+        {"name": "PreviousRegistryValueName", "type": "string", "description": "Original name of the registry value before it was modified"},
+        {"name": "InitiatingProcessFileName", "type": "string", "description": "Name of the process that initiated the registry event"},
+        {"name": "InitiatingProcessCommandLine", "type": "string", "description": "Command line used to run the process that initiated the registry event"},
+        {"name": "InitiatingProcessAccountName", "type": "string", "description": "User name of the account that ran the process responsible for the registry event"},
+        {"name": "ReportId", "type": "long", "description": "Event identifier that is unique among events on a specific device"}
+      ]
+    },
+    {
+      "name": "DeviceLogonEvents",
+      "columns": [
+        {"name": "Timestamp", "type": "datetime", "description": "Date and time the logon event was recorded"},
+        {"name": "DeviceId", "type": "string", "description": "Unique identifier for the device in the service"},
+        {"name": "DeviceName", "type": "string", "description": "Fully qualified domain name (FQDN) of the device"},
+        {"name": "ActionType", "type": "string", "description": "Type of activity that triggered the event"},
+        {"name": "LogonType", "type": "string", "description": "Type of logon session, specifically interactive, remote interactive (RDP), network, batch, and service"},
+        {"name": "AccountDomain", "type": "string", "description": "Domain of the account that performed the logon"},
+        {"name": "AccountName", "type": "string", "description": "User name of the account that performed the logon"},
+        {"name": "AccountSid", "type": "string", "description": "Security Identifier (SID) of the account that performed the logon"},
+        {"name": "AccountUpn", "type": "string", "description": "User principal name (UPN) of the account that performed the logon"},
+        {"name": "IsLocalAdmin", "type": "boolean", "description": "Boolean indicator of whether the user is a local administrator on the device"},
+        {"name": "LogonId", "type": "long", "description": "Identifier for a logon session"},
+        {"name": "RemoteIP", "type": "string", "description": "IP address of the device that initiated a remote-logon attempt"},
+        {"name": "RemoteDeviceName", "type": "string", "description": "Name of the device that initiated the remote logon"},
+        {"name": "Protocol", "type": "string", "description": "Protocol used during the communication"},
+        {"name": "InitiatingProcessFileName", "type": "string", "description": "Name of the process that initiated the logon event"},
+        {"name": "InitiatingProcessCommandLine", "type": "string", "description": "Command line used to run the process that initiated the logon event"},
+        {"name": "ReportId", "type": "long", "description": "Event identifier that is unique among events on a specific device"}
+      ]
+    },
+    {
+      "name": "DeviceImageLoadEvents",
+      "columns": [
+        {"name": "Timestamp", "type": "datetime", "description": "Date and time the image-load event was recorded"},
+        {"name": "DeviceId", "type": "string", "description": "Unique identifier for the device in the service"},
+        {"name": "DeviceName", "type": "string", "description": "Fully qualified domain name (FQDN) of the device"},
+        {"name": "ActionType", "type": "string", "description": "Type of activity that triggered the event"},
+        {"name": "FileName", "type": "string", "description": "Name of the DLL or image file that was loaded"},
+        {"name": "FolderPath", "type": "string", "description": "Folder containing the loaded DLL or image file"},
+        {"name": "SHA1", "type": "string", "description": "SHA-1 hash of the loaded DLL or image file"},
+        {"name": "SHA256", "type": "string", "description": "SHA-256 hash of the loaded DLL or image file"},
+        {"name": "InitiatingProcessFileName", "type": "string", "description": "Name of the process that loaded the image"},
+        {"name": "InitiatingProcessCommandLine", "type": "string", "description": "Command line used to run the process that loaded the image"},
+        {"name": "ReportId", "type": "long", "description": "Event identifier that is unique among events on a specific device"}
+      ]
+    },
+    {
+      "name": "IdentityLogonEvents",
+      "columns": [
+        {"name": "Timestamp", "type": "datetime", "description": "Date and time the logon event was recorded"},
+        {"name": "ActionType", "type": "string", "description": "Type of activity that triggered the event"},
+        {"name": "AccountUpn", "type": "string", "description": "User principal name (UPN) of the account"},
+        {"name": "AccountName", "type": "string", "description": "User name of the account"},
+        {"name": "AccountDomain", "type": "string", "description": "Domain of the account"},
+        {"name": "AccountSid", "type": "string", "description": "Security Identifier (SID) of the account"},
+        {"name": "DeviceName", "type": "string", "description": "Name of the device involved in the event, or endpoint name for on-premises activity"},
+        {"name": "IPAddress", "type": "string", "description": "IP address assigned to the device from which the logon attempt was performed"},
+        {"name": "Protocol", "type": "string", "description": "Protocol used during the authentication or logon activity"},
+        {"name": "Application", "type": "string", "description": "Application involved in the event"},
+        {"name": "LogonType", "type": "string", "description": "Type of logon session"},
+        {"name": "FailureReason", "type": "string", "description": "Information explaining why the recorded action failed"},
+        {"name": "ReportId", "type": "long", "description": "Event identifier that is unique among events on the same table"}
+      ]
+    },
+    {
+      "name": "IdentityQueryEvents",
+      "columns": [
+        {"name": "Timestamp", "type": "datetime", "description": "Date and time the query event was recorded"},
+        {"name": "ActionType", "type": "string", "description": "Type of activity that triggered the event"},
+        {"name": "Query", "type": "string", "description": "Query that was requested"},
+        {"name": "QueryType", "type": "string", "description": "Type of the performed query"},
+        {"name": "Protocol", "type": "string", "description": "Protocol used during the communication"},
+        {"name": "AccountUpn", "type": "string", "description": "User principal name (UPN) of the account"},
+        {"name": "AccountName", "type": "string", "description": "User name of the account"},
+        {"name": "AccountDomain", "type": "string", "description": "Domain of the account"},
+        {"name": "DeviceName", "type": "string", "description": "Name of the device that performed the query"},
+        {"name": "IPAddress", "type": "string", "description": "IP address assigned to the device that performed the query"},
+        {"name": "ReportId", "type": "long", "description": "Event identifier that is unique among events on the same table"}
+      ]
+    },
+    {
+      "name": "IdentityDirectoryEvents",
+      "columns": [
+        {"name": "Timestamp", "type": "datetime", "description": "Date and time the directory event was recorded"},
+        {"name": "ActionType", "type": "string", "description": "Type of activity that triggered the event"},
+        {"name": "AccountUpn", "type": "string", "description": "User principal name (UPN) of the account"},
+        {"name": "AccountName", "type": "string", "description": "User name of the account"},
+        {"name": "AccountDomain", "type": "string", "description": "Domain of the account"},
+        {"name": "DeviceName", "type": "string", "description": "Name of the on-premises domain controller that gave the audit information"},
+        {"name": "IPAddress", "type": "string", "description": "IP address assigned to the device from which the action was performed"},
+        {"name": "Protocol", "type": "string", "description": "Protocol used during the communication"},
+        {"name": "TargetAccountUpn", "type": "string", "description": "User principal name (UPN) of the account targeted by the activity"},
+        {"name": "TargetDeviceName", "type": "string", "description": "Name of the device that was targeted by the activity"},
+        {"name": "ReportId", "type": "long", "description": "Event identifier that is unique among events on the same table"}
+      ]
+    },
+    {
+      "name": "EmailEvents",
+      "columns": [
+        {"name": "Timestamp", "type": "datetime", "description": "Date and time the event was recorded"},
+        {"name": "NetworkMessageId", "type": "string", "description": "Unique identifier for the email, generated by Microsoft 365"},
+        {"name": "InternetMessageId", "type": "string", "description": "Public-facing email identifier assigned by the sender's email system"},
+        {"name": "SenderFromAddress", "type": "string", "description": "Sender email address in the From box"},
+        {"name": "SenderDisplayName", "type": "string", "description": "Name of the sender displayed in the address book, based on the From address"},
+        {"name": "SenderIPv4", "type": "string", "description": "IPv4 address of the last detected mail server that relayed the message"},
+        {"name": "RecipientEmailAddress", "type": "string", "description": "Email address of the recipient, or the closest email address if there are multiple recipients"},
+        {"name": "Subject", "type": "string", "description": "Subject of the email"},
+        {"name": "ThreatTypes", "type": "string", "description": "Verdict identifying the type of threat detected, if any"},
+        {"name": "ThreatNames", "type": "string", "description": "Detection name for any threats found"},
+        {"name": "DeliveryAction", "type": "string", "description": "Delivery action of the email"},
+        {"name": "DeliveryLocation", "type": "string", "description": "Location where the email was delivered"},
+        {"name": "AttachmentCount", "type": "int", "description": "Number of attachments in the email"},
+        {"name": "UrlCount", "type": "int", "description": "Number of embedded URLs in the email"},
+        {"name": "ReportId", "type": "long", "description": "Unique identifier for the event"}
+      ]
+    },
+    {
+      "name": "EmailAttachmentInfo",
+      "columns": [
+        {"name": "Timestamp", "type": "datetime", "description": "Date and time the event was recorded"},
+        {"name": "NetworkMessageId", "type": "string", "description": "Unique identifier for the email, generated by Microsoft 365"},
+        {"name": "FileName", "type": "string", "description": "Name of the file that the recorded action was applied to"},
+        {"name": "FileType", "type": "string", "description": "Type of file that the recorded action was applied to"},
+        {"name": "SHA256", "type": "string", "description": "SHA-256 hash of the attachment file"},
+        {"name": "FileSize", "type": "long", "description": "Size of the file in bytes"},
+        {"name": "SenderFromAddress", "type": "string", "description": "Sender email address in the From box"},
+        {"name": "MalwareFilterVerdict", "type": "string", "description": "Verdict from the malware filtering stack about the attachment"},
+        {"name": "ReportId", "type": "long", "description": "Unique identifier for the event"}
+      ]
+    },
+    {
+      "name": "EmailUrlInfo",
+      "columns": [
+        {"name": "Timestamp", "type": "datetime", "description": "Date and time the event was recorded"},
+        {"name": "NetworkMessageId", "type": "string", "description": "Unique identifier for the email, generated by Microsoft 365"},
+        {"name": "Url", "type": "string", "description": "Full URL in the email subject, body, or attachment"},
+        {"name": "UrlDomain", "type": "string", "description": "Domain name portion of the URL"},
+        {"name": "UrlLocation", "type": "string", "description": "Location where the URL was found, such as Subject, Body, or Attachment"},
+        {"name": "ReportId", "type": "long", "description": "Unique identifier for the event"}
+      ]
+    },
+    {
+      "name": "AlertInfo",
+      "columns": [
+        {"name": "Timestamp", "type": "datetime", "description": "Date and time the alert was last updated"},
+        {"name": "AlertId", "type": "string", "description": "Unique identifier for the alert"},
+        {"name": "Title", "type": "string", "description": "Title of the alert"},
+        {"name": "Category", "type": "string", "description": "Type of threat indicator or breach activity identified by the alert"},
+        {"name": "Severity", "type": "string", "description": "Indicates the potential impact of the threat indicator or breach activity identified by the alert"},
+        {"name": "ServiceSource", "type": "string", "description": "Service that provided the alert information"},
+        {"name": "DetectionSource", "type": "string", "description": "Detection technology or sensor that identified the notable component or activity"},
+        {"name": "AttackTechniques", "type": "string", "description": "MITRE ATT&CK techniques associated with the activity that triggered the alert"}
+      ]
+    },
+    {
+      "name": "AlertEvidence",
+      "columns": [
+        {"name": "Timestamp", "type": "datetime", "description": "Date and time the evidence record was generated"},
+        {"name": "AlertId", "type": "string", "description": "Unique identifier for the alert"},
+        {"name": "Title", "type": "string", "description": "Title of the alert"},
+        {"name": "Categories", "type": "string", "description": "Category of the alert"},
+        {"name": "EntityType", "type": "string", "description": "Type of object, such as a file, process, device, or user, that carries the risk associated with the alert"},
+        {"name": "EvidenceRole", "type": "string", "description": "Role of the evidence, whether an impacted asset or associated evidence"},
+        {"name": "DeviceId", "type": "string", "description": "Unique identifier for the device in the service"},
+        {"name": "DeviceName", "type": "string", "description": "Fully qualified domain name (FQDN) of the device"},
+        {"name": "FileName", "type": "string", "description": "Name of the file evidence"},
+        {"name": "SHA256", "type": "string", "description": "SHA-256 hash of the file evidence"},
+        {"name": "AccountName", "type": "string", "description": "User name of the account evidence"},
+        {"name": "RemoteIP", "type": "string", "description": "IP address evidence"},
+        {"name": "Url", "type": "string", "description": "URL evidence"}
+      ]
+    },
+    {
+      "name": "CloudAppEvents",
+      "columns": [
+        {"name": "Timestamp", "type": "datetime", "description": "Date and time the event was recorded"},
+        {"name": "ActionType", "type": "string", "description": "Type of activity that triggered the event"},
+        {"name": "Application", "type": "string", "description": "Application that performed the recorded action"},
+        {"name": "ApplicationId", "type": "int", "description": "Unique identifier for the application"},
+        {"name": "AccountId", "type": "string", "description": "Unique identifier for the account"},
+        {"name": "AccountDisplayName", "type": "string", "description": "Name of the account displayed in the address book"},
+        {"name": "IPAddress", "type": "string", "description": "IP address assigned to the device from which the action was performed"},
+        {"name": "IsAdminOperation", "type": "boolean", "description": "Indicates whether the activity was performed by an administrator"},
+        {"name": "ObjectName", "type": "string", "description": "Name of the object that the recorded action was applied to"},
+        {"name": "ObjectType", "type": "string", "description": "Type of object, such as file or folder, that the recorded action was applied to"},
+        {"name": "ReportId", "type": "long", "description": "Unique identifier for the event"}
+      ]
+    }
+  ]
+}

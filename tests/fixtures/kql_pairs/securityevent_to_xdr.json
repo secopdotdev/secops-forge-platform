@@ -1,0 +1,14 @@
+{
+  "id": "securityevent-to-xdr",
+  "description": "SecurityEvent -> DeviceLogonEvents (closest_equivalent=True). Verdict APPROXIMATE with warning. This is closest-equivalent, not UNSUPPORTED.",
+  "from": "sentinel",
+  "to": "xdr",
+  "input": "SecurityEvent | where EventID == 4625",
+  "expected_verdict": "APPROXIMATE",
+  "expected_substrings": [
+    "// VERDICT: APPROXIMATE",
+    "DeviceLogonEvents",
+    "// WARNING:"
+  ],
+  "runnable": false
+}

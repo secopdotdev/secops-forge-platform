@@ -1,0 +1,14 @@
+api/hunt.py:import:httpx:1
+api/hunt.py:secret-read:3
+shared/kusto_schema.py:authorization:1
+shared/kusto_schema.py:bearer:1
+shared/pim_engine.py:import:httpx:1
+shared/resolve.py:import:falconpy:1
+shared/resolve.py:secret-read:3
+utilities/azure-pim-requestor.py:authorization:4
+utilities/azure-pim-requestor.py:bearer:5
+utilities/azure-pim-requestor.py:import:httpx:1
+utilities/azure-pim-requestor.py:import:msal:1
+utilities/azure-pim-requestor.py:import:urllib3:1
+utilities/azure-pim-requestor.py:nextlink:2
+utilities/azure-pim-requestor.py:secret-read:1

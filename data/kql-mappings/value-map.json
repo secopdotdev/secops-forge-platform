@@ -1,0 +1,287 @@
+{
+  "boolean": {
+    "description": "XDR-native boolean columns changed from numeric (1/0) to textual (True/False) effective 2026-02-25. External consumers parsing raw result JSON must handle both forms.",
+    "scope": "XDR-native tables only. Does NOT apply to Sentinel/LA pass-through tables.",
+    "exceptions": [
+      "EntraIdSignInEvents.IsManaged",
+      "EntraIdSignInEvents.IsCompliant"
+    ],
+    "exception_note": "IsManaged and IsCompliant in EntraIdSignInEvents are declared as int in the schema and are NOT affected by the boolean change.",
+    "transforms": [
+      {
+        "from": 1,
+        "to": "True",
+        "direction": "xdr-output"
+      },
+      {
+        "from": 0,
+        "to": "False",
+        "direction": "xdr-output"
+      },
+      {
+        "from": "True",
+        "to": 1,
+        "direction": "sentinel-compat"
+      },
+      {
+        "from": "False",
+        "to": 0,
+        "direction": "sentinel-compat"
+      }
+    ],
+    "kql_note": "KQL WHERE clauses using == 1 or == 0 are NOT affected (KQL handles both). Only external JSON consumers need updating.",
+    "confidence": "high",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-changes#november-2025"
+  },
+  "SigninLogs.ResultType->EntraIdSignInEvents.ErrorCode": {
+    "description": "ResultType in SigninLogs (Sentinel/LA) is a string error code; ErrorCode in EntraIdSignInEvents (XDR) is an int. Same numeric values, different types. 0/\"0\" = success.",
+    "transforms": [
+      {
+        "from": "\"0\"",
+        "to": 0,
+        "meaning": "success"
+      },
+      {
+        "from": "\"50126\"",
+        "to": 50126,
+        "note": "Invalid credentials / bad password"
+      },
+      {
+        "from": "\"50074\"",
+        "to": 50074,
+        "note": "Strong auth required (legacy per-user MFA)"
+      },
+      {
+        "from": "\"50076\"",
+        "to": 50076,
+        "note": "MFA required by Conditional Access policy"
+      },
+      {
+        "from": "\"53003\"",
+        "to": 53003,
+        "note": "Blocked by Conditional Access"
+      },
+      {
+        "from": "\"50053\"",
+        "to": 50053,
+        "note": "Account locked out"
+      },
+      {
+        "from": "\"50057\"",
+        "to": 50057,
+        "note": "Account disabled"
+      },
+      {
+        "from": "\"70011\"",
+        "to": 70011,
+        "note": "Invalid scope requested"
+      },
+      {
+        "from": "\"65001\"",
+        "to": 65001,
+        "note": "User or admin has not consented to use the application"
+      },
+      {
+        "from": "\"50058\"",
+        "to": 50058,
+        "note": "Silent sign-in interrupted — session info missing or cookie invalid"
+      },
+      {
+        "from": "\"700016\"",
+        "to": 700016,
+        "note": "App not found in tenant (AADSTS700016)"
+      },
+      {
+        "from": "string-code",
+        "to": "int-code",
+        "note": "All non-zero codes share the same numeric value; cast via toint() in KQL."
+      }
+    ],
+    "kql_migration": "Replace: ResultType == \"0\" with: ErrorCode == 0  |  Replace: ResultType != \"0\" with: ErrorCode != 0",
+    "reference": "https://aka.ms/AADsigninsErrorCodes",
+    "confidence": "high",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+  },
+  "SecurityEvent.EventID->DeviceLogonEvents.ActionType": {
+    "description": "Closest-equivalent mapping from Windows Security Event IDs (SecurityEvent) to DeviceLogonEvents ActionType values. Inferred from well-known Windows event semantics and MDE documentation. NOT a documented 1:1 equivalence \u2014 data populations differ (MMA/AMA vs MDE sensor).",
+    "transforms": [
+      {
+        "from_table": "SecurityEvent",
+        "from_col": "EventID",
+        "from_value": 4625,
+        "to_table": "DeviceLogonEvents",
+        "to_col": "ActionType",
+        "to_value": "LogonFailed",
+        "meaning": "Failed logon attempt",
+        "confidence": "low",
+        "caveat": "Closest equivalent only. Different data populations."
+      },
+      {
+        "from_table": "SecurityEvent",
+        "from_col": "EventID",
+        "from_value": 4624,
+        "to_table": "DeviceLogonEvents",
+        "to_col": "ActionType",
+        "to_value": "LogonSuccess",
+        "meaning": "Successful logon",
+        "confidence": "low",
+        "caveat": "Closest equivalent only. Different data populations."
+      },
+      {
+        "from_table": "SecurityEvent",
+        "from_col": "EventID",
+        "from_value": 4688,
+        "to_table": "DeviceProcessEvents",
+        "to_col": "ActionType",
+        "to_value": "ProcessCreated",
+        "meaning": "Process creation",
+        "confidence": "low",
+        "caveat": "Closest equivalent only. SecurityEvent EventID=4688 vs DeviceProcessEvents.ActionType=ProcessCreated."
+      }
+    ],
+    "confidence": "low",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-devicelogonevents-table"
+  },
+  "AlertInfo.DetectionSource": {
+    "description": "DetectionSource values renamed Jan 2021 in AlertInfo/AlertEvidence.",
+    "transforms": [
+      {
+        "from": "WindowsDefenderAtp",
+        "to": "EDR"
+      },
+      {
+        "from": "WindowsDefenderAv",
+        "to": "Antivirus"
+      },
+      {
+        "from": "OfficeATP",
+        "to": "Microsoft Defender for Office 365"
+      },
+      {
+        "from": "MTP",
+        "to": "Microsoft Defender XDR"
+      },
+      {
+        "from": "AzureATP",
+        "to": "Microsoft Defender for Identity"
+      }
+    ],
+    "confidence": "high",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-changes#january-2021"
+  },
+  "AlertInfo.ServiceSource": {
+    "description": "ServiceSource values renamed Jan 2021 in AlertInfo/AlertEvidence.",
+    "transforms": [
+      {
+        "from": "Microsoft Defender ATP",
+        "to": "Microsoft Defender for Endpoint"
+      },
+      {
+        "from": "Microsoft Threat Protection",
+        "to": "Microsoft Defender XDR"
+      },
+      {
+        "from": "Office 365 ATP",
+        "to": "Microsoft Defender for Office 365"
+      },
+      {
+        "from": "Azure ATP",
+        "to": "Microsoft Defender for Identity"
+      }
+    ],
+    "confidence": "high",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-changes#january-2021"
+  },
+  "EntraIdSignInEvents.RiskLevelAggregated": {
+    "description": "RiskLevelAggregated int encoding in EntraIdSignInEvents (XDR-native).",
+    "transforms": [
+      {
+        "value": 0,
+        "meaning": "not set"
+      },
+      {
+        "value": 1,
+        "meaning": "none"
+      },
+      {
+        "value": 10,
+        "meaning": "low"
+      },
+      {
+        "value": 50,
+        "meaning": "medium"
+      },
+      {
+        "value": 100,
+        "meaning": "high"
+      }
+    ],
+    "confidence": "high",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+  },
+  "EntraIdSignInEvents.RiskState": {
+    "description": "RiskState int encoding in EntraIdSignInEvents (XDR-native).",
+    "transforms": [
+      {
+        "value": 0,
+        "meaning": "none"
+      },
+      {
+        "value": 1,
+        "meaning": "confirmed safe"
+      },
+      {
+        "value": 2,
+        "meaning": "remediated"
+      },
+      {
+        "value": 3,
+        "meaning": "dismissed"
+      },
+      {
+        "value": 4,
+        "meaning": "at risk"
+      },
+      {
+        "value": 5,
+        "meaning": "confirmed compromised"
+      }
+    ],
+    "confidence": "high",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+  },
+  "EntraIdSignInEvents.ConditionalAccessStatus": {
+    "description": "ConditionalAccessStatus int encoding in EntraIdSignInEvents (XDR-native).",
+    "transforms": [
+      {
+        "value": 0,
+        "meaning": "policies applied"
+      },
+      {
+        "value": 1,
+        "meaning": "attempt to apply failed"
+      },
+      {
+        "value": 2,
+        "meaning": "policies not applied"
+      }
+    ],
+    "confidence": "high",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+  },
+  "EntraIdSignInEvents.TokenIssuerType": {
+    "description": "TokenIssuerType int encoding in EntraIdSignInEvents (XDR-native).",
+    "transforms": [
+      {
+        "value": 0,
+        "meaning": "Microsoft Entra ID"
+      },
+      {
+        "value": 1,
+        "meaning": "Active Directory Federation Services"
+      }
+    ],
+    "confidence": "high",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+  }
+}

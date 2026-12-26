@@ -1,0 +1,74 @@
+[
+ {
+  "heading": "# Threat Hunting Notebook",
+  "source": "# Threat Hunting Notebook\n## CrowdStrike Falcon · Microsoft Defender XDR · Microsoft Sentinel\n\n**Usage:**\n1. Set `INSTALL_DEPS = True` in Cell 3, run it once, then set it back to `False`.\n2. Fill in the **Global hunt variables** in Cell 5.\n3. Export the environment variables shown in Cell 2 before launching Jupyter.\n4. **Run All** (or run cells top-to-bottom in order).\n5. Each hunt prints `[OK]`, `[SKIP]`, or `[ERROR]` and stores its result in `RESULTS`.\n\n> **Before committing:** *Kernel → Restart & Clear All Outputs* so credentials/tokens are not saved.\n"
+ },
+ {
+  "heading": "## Prerequisites & environment variables",
+  "source": "## Prerequisites & environment variables\n\n| Variable | Required by | Purpose |\n|---|---|---|\n| `FALCON_RO_CLIENT_ID` | CrowdStrike | API client ID (read-only scope) |\n| `FALCON_RO_CLIENT_SECRET` | CrowdStrike | API client secret |\n| `FALCON_CLOUD` | CrowdStrike | Region: `us-1` (default), `us-2`, `eu-1`, `us-gov-1` |\n| `AZURE_TENANT_ID` | Defender + Sentinel | AAD tenant GUID |\n| `AZURE_AUTH_MODE` | Defender + Sentinel | `app` (default) or `interactive` (opt-in, runs as you; not for headless) |\n| `DEFENDER_PUBLIC_CLIENT_ID` | interactive mode | Public-client app registration |\n| `DEFENDER_RO_CLIENT_ID` | app mode | Confidential-client app registration (Graph `ThreatHunting.Read.All`) |\n| `DEFENDER_RO_CLIENT_SECRET` | app mode | Client secret for app mode |\n| `SENTINEL_WORKSPACE_ID` | Sentinel | Log Analytics workspace GUID |\n| `SENTINEL_RO_CLIENT_ID` | optional | Sentinel-only confidential-client app ID (falls back to `DEFENDER_RO_CLIENT_ID`) |\n| `SENTINEL_RO_CLIENT_SECRET` | optional | Sentinel-only client secret (falls back to `DEFENDER_RO_CLIENT_SECRET`) |\n| `HUNT_CA_BUNDLE` | optional | Path to PEM CA bundle (TLS-inspecting proxy) |\n| `HUNT_NO_VERIFY_SSL` | optional | `1` to disable SSL verification (testing only) |\n| `HUNT_PROXY` | optional | HTTPS proxy URL, e.g. `http://proxy.corp:8080` |\n| `HUNT_ROW_LIMIT` | optional | Max rows per query (default `200`) |\n\n**Microsoft app-mode permissions needed:**\n- Defender XDR (hunting via Microsoft Graph `/security/runHuntingQuery`): Microsoft Graph application permission `ThreatHunting.Read.All` (admin consent required; not verified live)\n- Sentinel: Log Analytics Reader (or Sentinel Reader) on the workspace\n\n**Interactive mode:** MSAL device-code flow — a URL + code will be printed the first time each resource is accessed.\n"
+ },
+ {
+  "heading": "## Global hunt variables",
+  "source": "## Global hunt variables\n\nSet the values you want to pivot on. Leave any field blank (`\"\"`) to skip it.\nAll populated pivots are AND-combined within a query; the Alerts Rollup OR-combines them.\nTime window defaults to the last `LOOKBACK_DAYS` days ending now.\n"
+ },
+ {
+  "heading": "## Platform & authentication configuration",
+  "source": "## Platform & authentication configuration\n\nPlatforms are automatically enabled/disabled based on environment variables.\n`AZURE_AUTH_MODE=app` (default) uses client-credentials — no browser needed.\n`AZURE_AUTH_MODE=interactive` (opt-in, runs as you; not for headless) uses MSAL device-code flow (prints a URL + code)."
+ },
+ {
+  "heading": "## HuntContext",
+  "source": "## HuntContext\n\n`HuntContext` is the single source of truth for the active hunt.\nIt holds the normalized pivot values and time window, and exposes helpers\nthat build KQL / FQL filter fragments **only** from populated pivots —\nblank fields are silently dropped.\n"
+ },
+ {
+  "heading": "## Microsoft authentication (MSAL)",
+  "source": "## Microsoft authentication (MSAL)\n\n`get_ms_token(resource)` returns a bearer token for the given resource base URL.\n\n- **app mode** (`AZURE_AUTH_MODE=app`): `ConfidentialClientApplication` → `acquire_token_for_client`.\n- **interactive mode** (default): `PublicClientApplication` → device-code flow printed to stdout.\n  Subsequent calls use `acquire_token_silent` via the in-memory token cache (multi-resource refresh token)."
+ },
+ {
+  "heading": "## CrowdStrike FalconClient (FalconPy)",
+  "source": "## CrowdStrike FalconClient (FalconPy)\n\nThin wrapper over FalconPy `Hosts` and `Alerts` service classes.\nFalconPy handles OAuth2 token acquisition and refresh automatically.\n`ssl_verify` is a bool; Zscaler CA trust flows through `REQUESTS_CA_BUNDLE` (set by `configure_ssl`).\n"
+ },
+ {
+  "heading": "## Microsoft Defender XDR client",
+  "source": "## Microsoft Defender XDR client\n\n`DefenderClient.run_kql(query)` posts KQL to the Advanced Hunting API and returns a DataFrame.\nTables that do not exist in this tenant return HTTP 400 — `_try_kql` catches those and prints `[SKIP]`.\n"
+ },
+ {
+  "heading": "## Microsoft Sentinel / Log Analytics client",
+  "source": "## Microsoft Sentinel / Log Analytics client\n\n`SentinelClient.run_kql(query)` posts KQL to the Log Analytics workspace and returns a DataFrame.\nRequires the `SENTINEL_WORKSPACE_ID` env var and Sentinel Reader / Log Analytics Reader role."
+ },
+ {
+  "heading": "## Hunt 1: Identity / UPN",
+  "source": "## Hunt 1: Identity / UPN\n\nSearches sign-in events, logon events, and email for the `UPN` pivot.\n\n| Platform | Tables / Sources |\n|---|---|\n| CrowdStrike | Alerts (post-filtered for UPN in user fields) |\n| Defender XDR | `DeviceLogonEvents`, `IdentityLogonEvents`, `EmailEvents` |\n| Sentinel | `SigninLogs`, `AADNonInteractiveUserSignInLogs` |\n"
+ },
+ {
+  "heading": "## Hunt 2: Host",
+  "source": "## Hunt 2: Host\n\nSearches device inventory, process, network, logon, and file events for the `HOSTNAME` pivot.\n\n| Platform | Tables / Sources |\n|---|---|\n| CrowdStrike | `Hosts` device details, `Alerts` |\n| Defender XDR | `DeviceInfo`, `DeviceProcessEvents`, `DeviceNetworkEvents`, `DeviceLogonEvents`, `DeviceFileEvents` |\n| Sentinel | `SecurityEvent`, `Syslog` |\n"
+ },
+ {
+  "heading": "## Hunt 3: URL / Domain",
+  "source": "## Hunt 3: URL / Domain\n\nSearches network events, DNS, and email for the domain extracted from the `URL` pivot.\n\n| Platform | Tables / Sources |\n|---|---|\n| CrowdStrike | Alerts (post-filtered for domain in string fields) |\n| Defender XDR | `DeviceNetworkEvents`, `DeviceEvents`, `EmailUrlInfo` + `EmailEvents` |\n| Sentinel | `DnsEvents`, `CommonSecurityLog` |\n"
+ },
+ {
+  "heading": "## Hunt 4: IP Address",
+  "source": "## Hunt 4: IP Address\n\nSearches network connections, sign-in logs, and device inventory for the `IP_ADDRESS` pivot.\n\n| Platform | Tables / Sources |\n|---|---|\n| CrowdStrike | `Hosts` by local/external IP, `Alerts` |\n| Defender XDR | `DeviceNetworkEvents`, `DeviceLogonEvents` |\n| Sentinel | `SigninLogs`, `CommonSecurityLog` |\n"
+ },
+ {
+  "heading": "## Hunt 5: File Hash",
+  "source": "## Hunt 5: File Hash\n\nSearches file events, process events, and image loads for the `FILE_HASH` pivot (SHA-256/SHA-1/MD5).\n\n| Platform | Tables / Sources |\n|---|---|\n| CrowdStrike | Alerts (post-filtered for hash in string fields) |\n| Defender XDR | `DeviceFileEvents`, `DeviceProcessEvents`, `DeviceImageLoadEvents` |\n| Sentinel | `CommonSecurityLog`, `ThreatIntelligenceIndicator` |\n"
+ },
+ {
+  "heading": "## Hunt 6: Alerts Rollup",
+  "source": "## Hunt 6: Alerts Rollup\n\nPulls cross-platform alerts for all active pivots (OR-combined).\nRuns whenever at least one pivot is set.\n\n| Platform | Tables / Sources |\n|---|---|\n| CrowdStrike | `Alerts` |\n| Defender XDR | `AlertInfo` joined to `AlertEvidence` |\n| Sentinel | `SecurityAlert`, `SecurityIncident` |\n"
+ },
+ {
+  "heading": "## Hunt 7: Lateral Movement",
+  "source": "## Hunt 7: Lateral Movement\n\nTargets cross-host access patterns and remote execution techniques that indicate an attacker moving between systems.\n\n| Platform | Sources |\n|---|---|\n| CrowdStrike | `Alerts` filtered on `tactic: Lateral Movement` and `Credential Access` |\n| Defender XDR | `DeviceLogonEvents` (Network/RDP), `DeviceNetworkEvents` (SMB/445), `DeviceProcessEvents` (WMI/PSExec), `IdentityLogonEvents` (cross-host RDP) |\n| Sentinel | `SecurityEvent` EventIDs 4624/4648/4672 with LogonType 3 (Network) or 10 (RemoteInteractive) |\n\n> **Analyst note:** Network logon + admin share SMB → same remote host within minutes = likely lateral movement. Pivot the `RemoteIP` or new `DeviceName` back through Hunts 1–5.\n"
+ },
+ {
+  "heading": "## Cross-Platform Analysis",
+  "source": "## Cross-Platform Analysis\n\nThree cells that run after all hunts complete:\n\n1. **First/Last Seen** — per-hunt, per-platform event boundaries. The `INCIDENT WINDOW` box shows the global first and last signal across all platforms and hunts. Cross-platform overlap rows identify hunts where >1 platform saw the same entity.\n\n2. **Timeline Visualization** — scrollable HTML table: every timestamped event sorted chronologically, color-coded by platform (🔴 CrowdStrike, 🔵 Defender, 🟠 Sentinel). The progress bar column shows relative position in the overall incident window. CrowdStrike `tactic` and Defender `Category` fields render as color-coded tactic labels.\n\n3. **Pivot Expander** — scans all result DataFrames for related hosts, users, IPs, and hashes not in the current pivot set. Prints copy-pasteable KQL/FQL to continue the hunt.\n"
+ },
+ {
+  "heading": "## Unified Artifact View",
+  "source": "## Unified Artifact View\n\nNormalizes all platform results (`RESULTS` dict) into a single schema and renders three color-coded tables:\n\n| Table | Event types |\n|-------|-------------|\n| ⚡ Endpoint Activity | `process` · `file` · `alert` · `endpoint` · `syslog` · `email` |\n| 🌐 Network Traffic | `network` |\n| 🔑 Logon Events | `logon` |\n\nCritical / high-severity rows are highlighted.  Failed logon rows are tinted amber.\n\n**Run order:** execute hunt cells above → cell 42 (normalizer) → cell 43 (smart search) → cell 44 (render)."
+ }
+]

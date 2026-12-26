@@ -1,0 +1,495 @@
+{
+  "*->*": [
+    {
+      "sentinel": "TimeGenerated",
+      "xdr": "Timestamp",
+      "confidence": "high",
+      "notes": "Universal rule: Sentinel/LA tables use TimeGenerated; XDR-native tables use Timestamp. Apply ONLY when the source table is XDR-native. Do NOT rename TimeGenerated in Sentinel/LA pass-through tables.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-microsoft-defender#what-to-expect-for-defender-xdr-tables-streamed-to-microsoft-sentinel"
+    }
+  ],
+  "SigninLogs->EntraIdSignInEvents": [
+    {
+      "sentinel": "TimeGenerated",
+      "xdr": "Timestamp",
+      "confidence": "high",
+      "notes": "Time column rule. SigninLogs is LA table (TimeGenerated); EntraIdSignInEvents is XDR-native (Timestamp).",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-microsoft-defender#what-to-expect-for-defender-xdr-tables-streamed-to-microsoft-sentinel"
+    },
+    {
+      "sentinel": "UserPrincipalName",
+      "xdr": "AccountUpn",
+      "confidence": "high",
+      "notes": "Renamed in XDR schema.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+    },
+    {
+      "sentinel": "UserId",
+      "xdr": "AccountObjectId",
+      "confidence": "high",
+      "notes": "Renamed in XDR schema.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+    },
+    {
+      "sentinel": "UserDisplayName",
+      "xdr": "AccountDisplayName",
+      "confidence": "high",
+      "notes": "Renamed in XDR schema.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+    },
+    {
+      "sentinel": "AppDisplayName",
+      "xdr": "Application",
+      "confidence": "high",
+      "notes": "Renamed in XDR schema.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+    },
+    {
+      "sentinel": "AppId",
+      "xdr": "ApplicationId",
+      "confidence": "high",
+      "notes": "Renamed in XDR schema.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+    },
+    {
+      "sentinel": "IPAddress",
+      "xdr": "IPAddress",
+      "confidence": "high",
+      "notes": "Same name in both schemas.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+    },
+    {
+      "sentinel": "ResultType",
+      "xdr": "ErrorCode",
+      "confidence": "high",
+      "notes": "ResultType in LA is a string code (e.g. '0' = success); ErrorCode in XDR is int. Same error code values, different type. See value-map.json 'SigninLogs.ResultType->EntraIdSignInEvents.ErrorCode'.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+    },
+    {
+      "sentinel": "ConditionalAccessStatus",
+      "xdr": "ConditionalAccessStatus",
+      "confidence": "high",
+      "notes": "Same name. XDR type is int (0=applied, 1=failed, 2=not applied).",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+    },
+    {
+      "sentinel": "ClientAppUsed",
+      "xdr": "ClientAppUsed",
+      "confidence": "high",
+      "notes": "Same name in both schemas.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+    },
+    {
+      "sentinel": "DeviceDetail",
+      "xdr": "DeviceName",
+      "confidence": "medium",
+      "notes": "LA has nested JSON object DeviceDetail; XDR flattens to DeviceName, EntraIdDeviceId, OSPlatform, DeviceTrustType. Partial mapping only.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+    },
+    {
+      "sentinel": "Location",
+      "xdr": "Country",
+      "confidence": "medium",
+      "notes": "SigninLogs.Location is a flat 2-letter country code string. XDR expands geography into separate columns: Country (2-letter code), State, City, Latitude, Longitude. Direct equivalent is Country; for full geo detail use LocationDetails (dynamic) in SigninLogs mapped to the individual XDR columns.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+    },
+    {
+      "sentinel": "RiskDetail",
+      "xdr": null,
+      "confidence": "high",
+      "notes": "No equivalent column in EntraIdSignInEvents. The RiskDetail string (reason behind a specific risk state) is not surfaced as a named column in the XDR table. Risk information is split across RiskEventTypes, RiskState, RiskLevelAggregated, and RiskLevelDuringSignIn.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+    },
+    {
+      "sentinel": "RiskLevelAggregated",
+      "xdr": "RiskLevelAggregated",
+      "confidence": "high",
+      "notes": "Same name. XDR type is int (0=not set, 1=none, 10=low, 50=medium, 100=high).",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+    },
+    {
+      "sentinel": "RiskState",
+      "xdr": "RiskState",
+      "confidence": "high",
+      "notes": "Same name. XDR type is int (0=none, 1=confirmed safe, 2=remediated, 3=dismissed, 4=at risk, 5=confirmed compromised).",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+    },
+    {
+      "sentinel": "AuthenticationRequirement",
+      "xdr": "AuthenticationRequirement",
+      "confidence": "high",
+      "notes": "Same name in both schemas.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+    },
+    {
+      "sentinel": "TokenIssuerType",
+      "xdr": "TokenIssuerType",
+      "confidence": "high",
+      "notes": "Same name. Both schemas use string type (e.g. 'AzureAD', 'ADFederationServices'). No int encoding in EntraIdSignInEvents.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+    },
+    {
+      "sentinel": "IsInteractive",
+      "xdr": null,
+      "confidence": "high",
+      "notes": "No equivalent in EntraIdSignInEvents. That table covers both interactive and non-interactive without a separation column.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+    },
+    {
+      "sentinel": "RiskEventTypes",
+      "xdr": "RiskEventTypes",
+      "confidence": "high",
+      "notes": "Same name in both schemas. SigninLogs.RiskEventTypes is deprecated (use RiskEventTypes_V2 for new queries); EntraIdSignInEvents.RiskEventTypes is the current active column (string array of risk event type identifiers).",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+    },
+    {
+      "sentinel": "NetworkLocationDetails",
+      "xdr": "NetworkLocationDetails",
+      "confidence": "high",
+      "notes": "Same name in both schemas. Network location details including named network info and network type of the authentication processor.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+    },
+    {
+      "sentinel": "MfaDetail",
+      "xdr": null,
+      "confidence": "high",
+      "notes": "SigninLogs.MfaDetail is deprecated (Microsoft documentation marks it deprecated). There is no corresponding MfaDetail column in EntraIdSignInEvents. MFA information in XDR is captured in AuthenticationRequirement and AuthenticationProcessingDetails.",
+      "provenance": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/signinlogs"
+    },
+    {
+      "sentinel": "AuthenticationDetails",
+      "xdr": null,
+      "confidence": "medium",
+      "notes": "SigninLogs.AuthenticationDetails (string) contains detailed per-step authentication results including method and result. There is no direct equivalent in EntraIdSignInEvents. AuthenticationProcessingDetails in XDR provides partial overlap but covers only processor-level details.",
+      "provenance": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/signinlogs"
+    }
+  ],
+  "IdentityInfo->IdentityInfo": [
+    {
+      "sentinel": "SourceProvider",
+      "xdr": "IdentityEnvironment",
+      "confidence": "high",
+      "notes": "Renamed from SourceProvider to IdentityEnvironment in XDR version (May 2025). New column SourceProviders (plural, dynamic array) added in XDR version.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-changes#may-2025"
+    }
+  ],
+  "SecurityAlert->AlertInfo": [
+    {
+      "sentinel": "AlertName",
+      "xdr": "Title",
+      "confidence": "high",
+      "notes": "Alert title/name field renamed.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-migrate-from-mde#map-devicealertevents-table"
+    },
+    {
+      "sentinel": "AlertSeverity",
+      "xdr": "Severity",
+      "confidence": "high",
+      "notes": "Severity field. AlertInfo also has DetectionSource, ServiceSource.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-alertinfo-table"
+    },
+    {
+      "sentinel": "TimeGenerated",
+      "xdr": "Timestamp",
+      "confidence": "high",
+      "notes": "Time column rule. SecurityAlert is LA table; AlertInfo is XDR-native.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-microsoft-defender#what-to-expect-for-defender-xdr-tables-streamed-to-microsoft-sentinel"
+    }
+  ],
+  "DeviceAlertEvents->AlertInfo": [
+    {
+      "sentinel": "AlertId",
+      "xdr": "AlertId",
+      "confidence": "high",
+      "notes": "Join key between AlertInfo and AlertEvidence.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-migrate-from-mde#map-devicealertevents-table"
+    },
+    {
+      "sentinel": "Severity",
+      "xdr": "Severity",
+      "confidence": "high",
+      "notes": "In AlertInfo.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-migrate-from-mde#map-devicealertevents-table"
+    },
+    {
+      "sentinel": "Category",
+      "xdr": "Category",
+      "confidence": "high",
+      "notes": "In AlertInfo.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-migrate-from-mde#map-devicealertevents-table"
+    },
+    {
+      "sentinel": "Title",
+      "xdr": "Title",
+      "confidence": "high",
+      "notes": "In AlertInfo.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-migrate-from-mde#map-devicealertevents-table"
+    },
+    {
+      "sentinel": "AttackTechniques",
+      "xdr": "AttackTechniques",
+      "confidence": "high",
+      "notes": "In AlertInfo.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-migrate-from-mde#map-devicealertevents-table"
+    }
+  ],
+  "DeviceAlertEvents->AlertEvidence": [
+    {
+      "sentinel": "DeviceId",
+      "xdr": "DeviceId",
+      "confidence": "high",
+      "notes": "In AlertEvidence.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-migrate-from-mde#map-devicealertevents-table"
+    },
+    {
+      "sentinel": "DeviceName",
+      "xdr": "DeviceName",
+      "confidence": "high",
+      "notes": "In AlertEvidence.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-migrate-from-mde#map-devicealertevents-table"
+    },
+    {
+      "sentinel": "FileName",
+      "xdr": "FileName",
+      "confidence": "high",
+      "notes": "In AlertEvidence.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-migrate-from-mde#map-devicealertevents-table"
+    },
+    {
+      "sentinel": "SHA1",
+      "xdr": "SHA1",
+      "confidence": "high",
+      "notes": "In AlertEvidence.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-migrate-from-mde#map-devicealertevents-table"
+    },
+    {
+      "sentinel": "RemoteUrl",
+      "xdr": "RemoteUrl",
+      "confidence": "high",
+      "notes": "In AlertEvidence.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-migrate-from-mde#map-devicealertevents-table"
+    },
+    {
+      "sentinel": "RemoteIP",
+      "xdr": "RemoteIP",
+      "confidence": "high",
+      "notes": "In AlertEvidence.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-migrate-from-mde#map-devicealertevents-table"
+    }
+  ],
+  "EmailEvents->EmailEvents": [
+    {
+      "sentinel": "MalwareDetectionMethod",
+      "xdr": "DetectionMethods",
+      "confidence": "high",
+      "notes": "MalwareDetectionMethod + PhishDetectionMethod merged into DetectionMethods (Feb 2021).",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-changes#february-2021"
+    },
+    {
+      "sentinel": "PhishDetectionMethod",
+      "xdr": "DetectionMethods",
+      "confidence": "high",
+      "notes": "Merged with MalwareDetectionMethod into DetectionMethods (Feb 2021).",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-changes#february-2021"
+    },
+    {
+      "sentinel": "MalwareFilterVerdict",
+      "xdr": "ThreatTypes",
+      "confidence": "high",
+      "notes": "MalwareFilterVerdict + PhishFilterVerdict merged into ThreatTypes (Feb 2021).",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-changes#february-2021"
+    },
+    {
+      "sentinel": "PhishFilterVerdict",
+      "xdr": "ThreatTypes",
+      "confidence": "high",
+      "notes": "Merged with MalwareFilterVerdict into ThreatTypes (Feb 2021).",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-changes#february-2021"
+    },
+    {
+      "sentinel": "FinalEmailAction",
+      "xdr": "EmailAction",
+      "confidence": "high",
+      "notes": "Renamed FinalEmailAction -> EmailAction (Feb 2021).",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-changes#february-2021"
+    },
+    {
+      "sentinel": "FinalEmailActionPolicy",
+      "xdr": "EmailActionPolicy",
+      "confidence": "high",
+      "notes": "Renamed FinalEmailActionPolicy -> EmailActionPolicy (Feb 2021).",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-changes#february-2021"
+    },
+    {
+      "sentinel": "FinalEmailActionPolicyGuid",
+      "xdr": "EmailActionPolicyGuid",
+      "confidence": "high",
+      "notes": "Renamed FinalEmailActionPolicyGuid -> EmailActionPolicyGuid (Feb 2021).",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-changes#february-2021"
+    }
+  ],
+  "EmailAttachmentInfo->EmailAttachmentInfo": [
+    {
+      "sentinel": "MalwareDetectionMethod",
+      "xdr": "DetectionMethods",
+      "confidence": "high",
+      "notes": "Merged into DetectionMethods (Feb 2021).",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-changes#february-2021"
+    },
+    {
+      "sentinel": "PhishDetectionMethod",
+      "xdr": "DetectionMethods",
+      "confidence": "high",
+      "notes": "Merged with MalwareDetectionMethod into DetectionMethods (Feb 2021).",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-changes#february-2021"
+    },
+    {
+      "sentinel": "MalwareFilterVerdict",
+      "xdr": "ThreatTypes",
+      "confidence": "high",
+      "notes": "Merged into ThreatTypes (Feb 2021).",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-changes#february-2021"
+    },
+    {
+      "sentinel": "PhishFilterVerdict",
+      "xdr": "ThreatTypes",
+      "confidence": "high",
+      "notes": "Merged with MalwareFilterVerdict into ThreatTypes (Feb 2021).",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-changes#february-2021"
+    }
+  ],
+  "AlertInfo->AlertInfo": [
+    {
+      "sentinel": "DetectionSource",
+      "xdr": "DetectionSource",
+      "confidence": "high",
+      "notes": "Values renamed Jan 2021: WindowsDefenderAtp->EDR, WindowsDefenderAv->Antivirus, OfficeATP->Microsoft Defender for Office 365, MTP->Microsoft Defender XDR, AzureATP->Microsoft Defender for Identity. See value-map.json.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-changes#january-2021"
+    },
+    {
+      "sentinel": "ServiceSource",
+      "xdr": "ServiceSource",
+      "confidence": "high",
+      "notes": "Values renamed Jan 2021: Microsoft Defender ATP->Microsoft Defender for Endpoint, Microsoft Threat Protection->Microsoft Defender XDR, etc. See value-map.json.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-changes#january-2021"
+    }
+  ],
+  "SecurityEvent->DeviceLogonEvents": [
+    {
+      "sentinel": "TimeGenerated",
+      "xdr": "Timestamp",
+      "confidence": "high",
+      "notes": "Time column rule. SecurityEvent is LA table (TimeGenerated); DeviceLogonEvents is XDR-native (Timestamp).",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-devicelogonevents-table"
+    },
+    {
+      "sentinel": "Computer",
+      "xdr": "DeviceName",
+      "confidence": "high",
+      "notes": "SecurityEvent.Computer is the machine hostname; DeviceLogonEvents.DeviceName is the same concept in MDE agent schema.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-devicelogonevents-table"
+    },
+    {
+      "sentinel": "Account",
+      "xdr": "AccountName",
+      "confidence": "medium",
+      "notes": "SecurityEvent.Account is in DOMAIN\\AccountName format; DeviceLogonEvents.AccountName contains only the username part. For full account context also use AccountDomain. Split required for exact match.",
+      "provenance": "https://learn.microsoft.com/azure/azure-monitor/reference/tables/securityevent"
+    },
+    {
+      "sentinel": "EventID",
+      "xdr": null,
+      "confidence": "high",
+      "notes": "No direct EventID column in DeviceLogonEvents. Logon EventIDs (4624=success, 4625=failure, 4648=explicit) map to ActionType string values (LogonSuccess, LogonFailed, LogonAttempt). Rewrite EventID filters to ActionType filters manually.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-devicelogonevents-table"
+    },
+    {
+      "sentinel": "AccountType",
+      "xdr": null,
+      "confidence": "high",
+      "notes": "No AccountType column in DeviceLogonEvents. SecurityEvent.AccountType distinguishes User/Machine/Well-Known-Group; XDR does not expose this directly.",
+      "provenance": "https://learn.microsoft.com/azure/azure-monitor/reference/tables/securityevent"
+    }
+  ],
+  "SecurityEvent->DeviceProcessEvents": [
+    {
+      "sentinel": "TimeGenerated",
+      "xdr": "Timestamp",
+      "confidence": "high",
+      "notes": "Time column rule. SecurityEvent is LA table (TimeGenerated); DeviceProcessEvents is XDR-native (Timestamp).",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-deviceprocessevents-table"
+    },
+    {
+      "sentinel": "Computer",
+      "xdr": "DeviceName",
+      "confidence": "high",
+      "notes": "SecurityEvent.Computer is the machine hostname; DeviceProcessEvents.DeviceName is the same concept in MDE agent schema.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-deviceprocessevents-table"
+    },
+    {
+      "sentinel": "Account",
+      "xdr": "AccountName",
+      "confidence": "medium",
+      "notes": "SecurityEvent.Account is in DOMAIN\\AccountName format; DeviceProcessEvents.AccountName contains only the username part. For full account context also use AccountDomain. Split required for exact match.",
+      "provenance": "https://learn.microsoft.com/azure/azure-monitor/reference/tables/securityevent"
+    },
+    {
+      "sentinel": "NewProcessName",
+      "xdr": "FileName",
+      "confidence": "high",
+      "notes": "SecurityEvent.NewProcessName is the full path of the created process; DeviceProcessEvents.FileName is the process executable name (without path). Full path is in FolderPath in XDR. Partial mapping: filter on FileName, use FolderPath for path context.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-deviceprocessevents-table"
+    },
+    {
+      "sentinel": "CommandLine",
+      "xdr": "ProcessCommandLine",
+      "confidence": "high",
+      "notes": "SecurityEvent.CommandLine is the command line of the new process; DeviceProcessEvents.ProcessCommandLine is the direct equivalent.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-deviceprocessevents-table"
+    },
+    {
+      "sentinel": "EventID",
+      "xdr": null,
+      "confidence": "high",
+      "notes": "No direct EventID column in DeviceProcessEvents. Process creation EventID 4688 maps to ActionType='ProcessCreated'. Rewrite EventID 4688 filters to ActionType == 'ProcessCreated'.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-deviceprocessevents-table"
+    }
+  ],
+  "SecurityEvent->DeviceNetworkEvents": [
+    {
+      "sentinel": "TimeGenerated",
+      "xdr": "Timestamp",
+      "confidence": "high",
+      "notes": "Time column rule. SecurityEvent is LA table (TimeGenerated); DeviceNetworkEvents is XDR-native (Timestamp).",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-devicenetworkevents-table"
+    },
+    {
+      "sentinel": "Computer",
+      "xdr": "DeviceName",
+      "confidence": "high",
+      "notes": "SecurityEvent.Computer is the machine hostname; DeviceNetworkEvents.DeviceName is the same concept in MDE agent schema.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-devicenetworkevents-table"
+    },
+    {
+      "sentinel": "DestAddress",
+      "xdr": "RemoteIP",
+      "confidence": "medium",
+      "notes": "SecurityEvent 5156/5158 DestAddress (destination IP) maps to DeviceNetworkEvents.RemoteIP. Direction semantics may differ — verify for inbound vs outbound flows.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-devicenetworkevents-table"
+    },
+    {
+      "sentinel": "DestPort",
+      "xdr": "RemotePort",
+      "confidence": "medium",
+      "notes": "SecurityEvent 5156/5158 DestPort maps to DeviceNetworkEvents.RemotePort. Direction semantics may differ.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-devicenetworkevents-table"
+    },
+    {
+      "sentinel": "EventID",
+      "xdr": null,
+      "confidence": "high",
+      "notes": "No direct EventID column in DeviceNetworkEvents. Network EventIDs (5156=permitted, 5157=blocked, 5158=permitted local bind) map to ActionType values (ConnectionSuccess, ConnectionFailed, etc.). Rewrite EventID filters to ActionType filters manually.",
+      "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-devicenetworkevents-table"
+    }
+  ]
+}

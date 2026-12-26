@@ -1,0 +1,15 @@
+{
+  "id": "heartbeat-sentinel-to-xdr",
+  "description": "Heartbeat is absent from the mapping table — passes through unchanged (EXACT, no rewrites, no warnings).",
+  "from": "sentinel",
+  "to": "xdr",
+  "input": "Heartbeat | where TimeGenerated > ago(1d)",
+  "expected_verdict": "EXACT",
+  "expected_substrings": [
+    "// VERDICT: EXACT",
+    "Heartbeat",
+    "TimeGenerated"
+  ],
+  "runnable": false,
+  "runnable_note": "Heartbeat is a Log Analytics table, absent from the AH REST schema (runHuntingQuery returns HTTP 400 live); kept for offline pass-through verdict coverage only."
+}

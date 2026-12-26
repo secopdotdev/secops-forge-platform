@@ -1,0 +1,1 @@
+window.PIM_CFG={};

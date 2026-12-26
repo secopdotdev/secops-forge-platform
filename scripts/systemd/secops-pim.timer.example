@@ -1,0 +1,21 @@
+# PIM-02: systemd timer for secops-pim.service.example.
+#
+# PIM-03 note: for MULTIPLE daily activation windows on Linux, add one
+# OnCalendar= line per time (systemd timers natively support multiple
+# OnCalendar entries on a single unit, same idea as pim-schedule.ps1's
+# -Times multi-trigger support on Windows).
+#
+# Install alongside secops-pim.service.example -- see that file's header.
+
+[Unit]
+Description=Daily SECOPS FORGE PIM headless activation schedule
+
+[Timer]
+OnCalendar=*-*-* 07:00:00
+# OnCalendar=*-*-* 13:00:00   # uncomment + repeat for additional windows
+# OnCalendar=*-*-* 19:00:00
+Persistent=true
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

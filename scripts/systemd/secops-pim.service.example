@@ -1,0 +1,29 @@
+# PIM-02: systemd service unit for the true-headless (--service-principal)
+# scheduled PIM run. Triggered by secops-pim.timer.example -- do not enable
+# this unit directly (Type=oneshot with no [Install] WantedBy is intentional;
+# the timer owns scheduling).
+#
+# Install:
+#   sudo cp secops-pim.service.example /etc/systemd/system/secops-pim.service
+#   sudo cp secops-pim.timer.example   /etc/systemd/system/secops-pim.timer
+#   sudo cp secops-pim.env.example     /etc/secops-pim/pim.env   # fill in values, chmod 600
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now secops-pim.timer
+#
+# Edit User=, WorkingDirectory=, and the python3/venv path for your host.
+
+[Unit]
+Description=SECOPS FORGE PIM headless activation (service-principal)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=secops-pim
+WorkingDirectory=/opt/secops-toolkit
+EnvironmentFile=/etc/secops-pim/pim.env
+ExecStart=/opt/secops-toolkit/.venv/bin/python3 utilities/azure-pim-requestor.py --service-principal --no-entra
+# Drop --no-entra ONLY after confirming live that Entra directory-role
+# selfActivate accepts this service principal's own PIM eligibility in your
+# tenant (see PIM-02 delivery notes -- unverified by default).
+TimeoutStartSec=1800

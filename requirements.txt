@@ -1,0 +1,84 @@
+requests>=2.31
+msgraph-sdk>=1.0
+pandas>=2.0
+urllib3>=2.0
+msal>=1.28
+msal-extensions>=1.2
+crowdstrike-falconpy>=1.4
+truststore>=0.9
+jupyter>=1.0
+nbconvert>=7.0
+nbformat>=5.9
+papermill>=2.5
+azure-identity
+# Direct dependency (shared/secrets.py v3 multi-recipient RO
+# artifact, AESGCM password-recipient path) — previously only transitive via msal/
+# azure-identity; declared explicitly since app code now imports it directly.
+cryptography>=42.0
+azure-monitor-ingestion>=1.0          # Logs Ingestion API client (netbox-sentinel-push.py)
+# Tenant-bound RO unlock (v2 primed model — Key Vault).
+# NOT required for the v1 obfuscation/dev model or the standard .env path.
+# Install when deploying with arm-ro-bundle.py arming:
+#   pip install azure-keyvault-secrets azure-identity
+# azure-identity is already declared above (shared dep); listing explicitly here for clarity.
+azure-keyvault-secrets>=4.8           # shared/secrets.unlock_ro_tenant_bound (optional import)
+numpy
+# openpyxl: XLSX engine for pandas.DataFrame.to_excel — used by shared/xlsx_export.py to
+# render campaign-composite hunt timelines (HUNT-04, threat-hunting/run-campaign.py
+# --export-xlsx). No new credentials; export-only, local file write.
+openpyxl>=3.1
+# py7zr: secret-bundle 7z encrypt/decrypt. The >=1.1 floor is unbounded ON PURPOSE
+# (security updates), but minor bumps have changed the WriterFactory contract before
+# (1.1 began closing extract buffers — see 2026-06-21 diagnostics / shared/secrets.py).
+# The decrypt code is hardened against that, but RE-RUN the 7z suite on any py7zr bump:
+#   .venv/Scripts/python -m pytest tests/test_shared_secrets_ro.py tests/test_shared_secrets_rw.py tests/test_encrypt_mode.py tests/test_two_tier_e2e.py -q
+py7zr>=1.1
+keyring>=25.0
+httpx>=0.27
+pydantic>=2,<3
+tomli-w>=1.0
+tomli>=2.0; python_version < "3.11"
+pytest-asyncio>=0.23
+pytest-mock>=3.12
+pygments>=2.18
+markdown>=3.5
+fastapi>=0.110
+uvicorn[standard]>=0.27
+sse-starlette>=2.0
+# Directly imported in runtime code but previously only transitive deps — declared
+# explicitly so a transitive-graph change can never silently drop them.
+ipython>=9.14          # shared/hunt/{analysis,render}.py notebook rendering (lazy import)
+certifi>=2026.5        # CA bundle path
+pystray>=0.19          # server.py FORGE system-tray icon (Windows; lazy-imported, optional)
+pillow>=10.0           # server.py tray icon image
+# typer: CLI framework for the query_runner detection-as-code CLI (query_runner/cli.py
+# `import typer`); also declared in pyproject.toml.
+typer>=0.12
+# pywin32: ARCH-02 session-lock/sign-out detector event path (shared/session_lock.py --
+# win32gui/win32ts, WTSRegisterSessionNotification). Added after a
+# package-legitimacy check (2026-07-03,
+# verified against pypi.org/project/pywin32 + github.com/mhammond/pywin32). Windows-only;
+# no Linux/macOS wheel exists, hence the sys_platform marker -- `pip install -r
+# requirements.txt` must stay green on non-Windows dev/CI hosts. shared/session_lock.py
+# guards the import (headless-safe) and falls back to Get-CimInstance polling if this
+# package is absent at runtime. Re-test on any bump: pytest tests/test_shared_session_lock.py
+pywin32==312 ; sys_platform == "win32"
+# pypac: PAC (Proxy Auto-Config) / WPAD auto-discovery for shared/proxy.py::resolve_proxy().
+# Pinned after a package-legitimacy check (
+# 2026-07-06, verified against pypi.org/project/pypac (0.18.3,
+# released 2026-05-15, MIT) + github.com/carsonyl/pypac -- maintainer identity confirmed,
+# active 2025-2026 commit history, no reassignment/takeover signal). shared/proxy.py
+# guards the import (import pypac inside a try/except ImportError) and degrades to the
+# next resolution tier if pypac is absent at runtime. Re-test on any bump:
+# pytest tests/test_shared_proxy.py
+pypac>=0.18
+# sigma-cli + pySigma-backend-kusto: Sigma rule -> KQL conversion (Sentinel ASIM / Microsoft
+# XDR Advanced Hunting / Azure Monitor backends via the pySigma `kusto` plugin). Added
+# 2026-07-20 at operator request, verified against pypi.org/project/sigma-cli (v3.1.0,
+# LGPL-2.1-or-later, github.com/SigmaHQ/sigma-cli -- canonical SigmaHQ org, the Sigma
+# standard's own maintainers) and pypi.org/project/pySigma-backend-kusto (v1.0.1,
+# LGPL-3.0-only, github.com/AttackIQ/pySigma-backend-kusto -- AttackIQ, established
+# security vendor). `sigma convert -t kusto -p microsoft_xdr rule.yml` converts a Sigma
+# rule straight to KQL instead of hand-translating.
+sigma-cli>=3.1.0
+pySigma-backend-kusto>=1.0.1

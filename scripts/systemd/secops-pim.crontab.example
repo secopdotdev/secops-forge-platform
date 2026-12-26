@@ -1,0 +1,10 @@
+# PIM-02: cron alternative to secops-pim.timer.example, for hosts without
+# systemd. Install as a root-only-readable crontab entry for the service
+# account (e.g. `sudo crontab -u secops-pim -e`), NOT the interactive user's
+# own crontab.
+#
+# PIM-03: multiple daily windows = multiple cron lines, one per time.
+
+# m  h  dom mon dow  command
+0    7  *   *   *    cd /opt/secops-toolkit && set -a && . /etc/secops-pim/pim.env && set +a && .venv/bin/python3 utilities/azure-pim-requestor.py --service-principal --no-entra >> /var/log/secops-pim/cron.log 2>&1
+0    13 *   *   *    cd /opt/secops-toolkit && set -a && . /etc/secops-pim/pim.env && set +a && .venv/bin/python3 utilities/azure-pim-requestor.py --service-principal --no-entra >> /var/log/secops-pim/cron.log 2>&1

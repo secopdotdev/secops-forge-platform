@@ -1,0 +1,362 @@
+[
+  {
+    "sentinel": "SigninLogs",
+    "xdr": "SigninLogs",
+    "confidence": "high",
+    "bidirectional": true,
+    "closest_equivalent": false,
+    "notes": "Available as-is in unified portal under Sentinel section. Keeps TimeGenerated. No rename.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-security-copilot#scope-of-security-copilot-in-advanced-hunting"
+  },
+  {
+    "sentinel": "SigninLogs",
+    "xdr": "EntraIdSignInEvents",
+    "confidence": "high",
+    "bidirectional": true,
+    "closest_equivalent": false,
+    "notes": "Partial overlap only \u2014 different columns, different scope (EntraIdSignInEvents merges interactive+non-interactive; renames UPN->AccountUpn, ResultType(str)->ErrorCode(int), flattens DeviceDetail/Location). Not a drop-in replacement. REVERSE DIRECTION CAVEAT: EntraIdSignInEvents merges interactive + non-interactive sign-ins into one table; reversing to SigninLogs (interactive only) over-includes non-interactive rows \u2014 translator must emit a scope // WARNING on reverse translation.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+  },
+  {
+    "sentinel": "AADNonInteractiveUserSignInLogs",
+    "xdr": "AADNonInteractiveUserSignInLogs",
+    "confidence": "high",
+    "bidirectional": true,
+    "closest_equivalent": false,
+    "notes": "Available as-is in unified portal. Non-interactive sign-ins. No XDR-native rename.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-security-copilot#scope-of-security-copilot-in-advanced-hunting"
+  },
+  {
+    "sentinel": "AADNonInteractiveUserSignInLogs",
+    "xdr": "EntraIdSignInEvents",
+    "confidence": "high",
+    "bidirectional": true,
+    "closest_equivalent": false,
+    "notes": "Non-interactive sign-ins are merged into EntraIdSignInEvents (alongside interactive). The separation into two LA tables vs. one XDR table is a schema difference. REVERSE DIRECTION CAVEAT: EntraIdSignInEvents merges interactive + non-interactive sign-ins into one table; reversing to a single Sentinel table (AADNonInteractiveUserSignInLogs) loses interactive rows or requires splitting on IsInteractive — translator must emit a scope // WARNING on reverse translation.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+  },
+  {
+    "sentinel": "AADServicePrincipalSignInLogs",
+    "xdr": "AADServicePrincipalSignInLogs",
+    "confidence": "high",
+    "bidirectional": true,
+    "closest_equivalent": false,
+    "notes": "Available as-is in unified portal.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-security-copilot#scope-of-security-copilot-in-advanced-hunting"
+  },
+  {
+    "sentinel": "AADServicePrincipalSignInLogs",
+    "xdr": "EntraIdSpnSignInEvents",
+    "confidence": "high",
+    "bidirectional": true,
+    "closest_equivalent": false,
+    "notes": "EntraIdSpnSignInEvents replaces AADSpnSignInEventsBeta (GA Dec 9 2025). Requires Entra ID P2.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-changes#november-2025"
+  },
+  {
+    "sentinel": "AuditLogs",
+    "xdr": "AuditLogs",
+    "confidence": "high",
+    "bidirectional": true,
+    "closest_equivalent": false,
+    "notes": "Available as-is in unified portal. Entra directory audit operations.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-security-copilot#scope-of-security-copilot-in-advanced-hunting"
+  },
+  {
+    "sentinel": "SecurityEvent",
+    "xdr": "SecurityEvent",
+    "confidence": "high",
+    "bidirectional": true,
+    "closest_equivalent": false,
+    "notes": "Available as-is in unified portal. Windows Security Event Log (MMA/AMA agent). No XDR-native equivalent.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-security-copilot#scope-of-security-copilot-in-advanced-hunting"
+  },
+  {
+    "sentinel": "SecurityEvent",
+    "xdr": "DeviceLogonEvents",
+    "confidence": "low",
+    "bidirectional": false,
+    "closest_equivalent": true,
+    "notes": "Closest equivalent for logon EventIDs (4624/4625/4648). NOT equivalent: SecurityEvent covers all Windows Security Log on MMA/AMA machines; DeviceLogonEvents covers only MDE-enrolled devices. Different data populations.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-migrate-from-mde#schema-tables-in-microsoft-defender-xdr-only"
+  },
+  {
+    "sentinel": "SecurityEvent",
+    "xdr": "DeviceProcessEvents",
+    "confidence": "low",
+    "bidirectional": false,
+    "closest_equivalent": true,
+    "notes": "Closest equivalent for EventID 4688 (process creation). Different agent populations; SecurityEvent via MMA/AMA vs DeviceProcessEvents via MDE sensor.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-migrate-from-mde#schema-tables-in-microsoft-defender-xdr-only"
+  },
+  {
+    "sentinel": "SecurityEvent",
+    "xdr": "DeviceNetworkEvents",
+    "confidence": "low",
+    "bidirectional": false,
+    "closest_equivalent": true,
+    "notes": "Closest equivalent for network/firewall EventIDs. Different agent populations.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-migrate-from-mde#schema-tables-in-microsoft-defender-xdr-only"
+  },
+  {
+    "sentinel": "CommonSecurityLog",
+    "xdr": "CommonSecurityLog",
+    "confidence": "high",
+    "bidirectional": true,
+    "closest_equivalent": false,
+    "notes": "Available as-is in unified portal. CEF-format syslog from network/security devices. No XDR-native equivalent.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-security-copilot#scope-of-security-copilot-in-advanced-hunting"
+  },
+  {
+    "sentinel": "Syslog",
+    "xdr": "Syslog",
+    "confidence": "high",
+    "bidirectional": true,
+    "closest_equivalent": false,
+    "notes": "Available as-is in unified portal. Linux syslog (MMA/AMA). No XDR-native equivalent.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-security-copilot#scope-of-security-copilot-in-advanced-hunting"
+  },
+  {
+    "sentinel": "OfficeActivity",
+    "xdr": "OfficeActivity",
+    "confidence": "high",
+    "bidirectional": true,
+    "closest_equivalent": false,
+    "notes": "Available as-is in unified portal. M365 audit logs via O365 connector.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-security-copilot#scope-of-security-copilot-in-advanced-hunting"
+  },
+  {
+    "sentinel": "OfficeActivity",
+    "xdr": "CloudAppEvents",
+    "confidence": "medium",
+    "bidirectional": false,
+    "closest_equivalent": true,
+    "notes": "CloudAppEvents is broader (includes non-M365 cloud apps). Column mapping not 1:1. OfficeActivity has Operation/RecordType/UserType; CloudAppEvents uses ActionType/Application/AccountObjectId.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-cloudappevents-table"
+  },
+  {
+    "sentinel": "SecurityAlert",
+    "xdr": "AlertInfo",
+    "confidence": "high",
+    "bidirectional": false,
+    "closest_equivalent": true,
+    "notes": "SecurityAlert is replaced conceptually by AlertInfo+AlertEvidence (join on AlertId). SecurityAlert remains queryable in unified portal but does NOT appear in Schema tab.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-alertinfo-table"
+  },
+  {
+    "sentinel": "SecurityIncident",
+    "xdr": "SecurityIncident",
+    "confidence": "high",
+    "bidirectional": true,
+    "closest_equivalent": false,
+    "notes": "Available as-is in unified portal. Incident metadata.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-security-copilot#scope-of-security-copilot-in-advanced-hunting"
+  },
+  {
+    "sentinel": "BehaviorAnalytics",
+    "xdr": "BehaviorAnalytics",
+    "confidence": "high",
+    "bidirectional": true,
+    "closest_equivalent": false,
+    "notes": "Available as-is in unified portal. UEBA enrichments.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-security-copilot#scope-of-security-copilot-in-advanced-hunting"
+  },
+  {
+    "sentinel": "ThreatIntelligenceIndicator",
+    "xdr": "ThreatIntelligenceIndicator",
+    "confidence": "high",
+    "bidirectional": true,
+    "closest_equivalent": false,
+    "notes": "Available as-is in unified portal. IOC/threat intel indicators.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-security-copilot#scope-of-security-copilot-in-advanced-hunting"
+  },
+  {
+    "sentinel": "WindowsEvent",
+    "xdr": "WindowsEvent",
+    "confidence": "high",
+    "bidirectional": true,
+    "closest_equivalent": false,
+    "notes": "Available as-is in unified portal. Windows Event Log (AMA-based format).",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-security-copilot#scope-of-security-copilot-in-advanced-hunting"
+  },
+  {
+    "sentinel": "AzureActivity",
+    "xdr": "AzureActivity",
+    "confidence": "high",
+    "bidirectional": true,
+    "closest_equivalent": false,
+    "notes": "Available as-is in unified portal. Azure Resource Manager audit log.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-security-copilot#scope-of-security-copilot-in-advanced-hunting"
+  },
+  {
+    "sentinel": null,
+    "xdr": "DeviceInfo",
+    "confidence": "high",
+    "bidirectional": false,
+    "closest_equivalent": false,
+    "notes": "XDR-native only. MDE device inventory. No Sentinel/LA equivalent.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-deviceinfo-table"
+  },
+  {
+    "sentinel": null,
+    "xdr": "DeviceEvents",
+    "confidence": "high",
+    "bidirectional": false,
+    "closest_equivalent": false,
+    "notes": "XDR-native only. MDE miscellaneous device events. Partial overlap with SecurityEvent for MMA/AMA machines.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-deviceevents-table"
+  },
+  {
+    "sentinel": null,
+    "xdr": "DeviceProcessEvents",
+    "confidence": "high",
+    "bidirectional": false,
+    "closest_equivalent": false,
+    "notes": "XDR-native only. MDE process creation events.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-deviceprocessevents-table"
+  },
+  {
+    "sentinel": null,
+    "xdr": "DeviceNetworkEvents",
+    "confidence": "high",
+    "bidirectional": false,
+    "closest_equivalent": false,
+    "notes": "XDR-native only. MDE network connection events. No UPN column \u2014 pivot via DeviceId.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-devicenetworkevents-table"
+  },
+  {
+    "sentinel": null,
+    "xdr": "DeviceFileEvents",
+    "confidence": "high",
+    "bidirectional": false,
+    "closest_equivalent": false,
+    "notes": "XDR-native only. MDE file system events. No Sentinel/LA equivalent.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-devicefileevents-table"
+  },
+  {
+    "sentinel": null,
+    "xdr": "DeviceLogonEvents",
+    "confidence": "high",
+    "bidirectional": false,
+    "closest_equivalent": false,
+    "notes": "XDR-native only. MDE logon events. Only Device* table with reliable UPN.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-devicelogonevents-table"
+  },
+  {
+    "sentinel": null,
+    "xdr": "DeviceRegistryEvents",
+    "confidence": "high",
+    "bidirectional": false,
+    "closest_equivalent": false,
+    "notes": "XDR-native only. MDE registry events. No Sentinel/LA equivalent.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-deviceregistryevents-table"
+  },
+  {
+    "sentinel": null,
+    "xdr": "IdentityLogonEvents",
+    "confidence": "high",
+    "bidirectional": false,
+    "closest_equivalent": false,
+    "notes": "XDR-native only. MDI + MDA authentication events (on-prem AD + Microsoft online). Non-interactive logons NOT in this table.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-identitylogonevents-table"
+  },
+  {
+    "sentinel": null,
+    "xdr": "IdentityDirectoryEvents",
+    "confidence": "high",
+    "bidirectional": false,
+    "closest_equivalent": false,
+    "notes": "XDR-native only. MDI domain controller events (password changes, UPN changes, etc.).",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-identitydirectoryevents-table"
+  },
+  {
+    "sentinel": null,
+    "xdr": "IdentityQueryEvents",
+    "confidence": "high",
+    "bidirectional": false,
+    "closest_equivalent": false,
+    "notes": "XDR-native only. MDI LDAP/Kerberos AD queries. Useful for detecting LDAP enumeration.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-identityqueryevents-table"
+  },
+  {
+    "sentinel": null,
+    "xdr": "EmailEvents",
+    "confidence": "high",
+    "bidirectional": false,
+    "closest_equivalent": false,
+    "notes": "XDR-native only. Defender for Office 365 email delivery events. No Sentinel/LA equivalent.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-emailevents-table"
+  },
+  {
+    "sentinel": null,
+    "xdr": "EmailAttachmentInfo",
+    "confidence": "high",
+    "bidirectional": false,
+    "closest_equivalent": false,
+    "notes": "XDR-native only. Attachment details and threat verdicts.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-emailattachmentinfo-table"
+  },
+  {
+    "sentinel": null,
+    "xdr": "EmailUrlInfo",
+    "confidence": "high",
+    "bidirectional": false,
+    "closest_equivalent": false,
+    "notes": "XDR-native only. URLs found in email bodies/subjects/attachments.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-emailurlinfo-table"
+  },
+  {
+    "sentinel": null,
+    "xdr": "CloudAppEvents",
+    "confidence": "high",
+    "bidirectional": false,
+    "closest_equivalent": false,
+    "notes": "XDR-native only. Defender for Cloud Apps. M365 + connected SaaS events. Broader than OfficeActivity.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-cloudappevents-table"
+  },
+  {
+    "sentinel": null,
+    "xdr": "AlertInfo",
+    "confidence": "high",
+    "bidirectional": false,
+    "closest_equivalent": false,
+    "notes": "XDR-native only. Alert metadata from all Defender services. Join with AlertEvidence on AlertId.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-alertinfo-table"
+  },
+  {
+    "sentinel": null,
+    "xdr": "AlertEvidence",
+    "confidence": "high",
+    "bidirectional": false,
+    "closest_equivalent": false,
+    "notes": "XDR-native only. Entities associated with alerts. Join with AlertInfo on AlertId.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-alertevidence-table"
+  },
+  {
+    "sentinel": null,
+    "xdr": "EntraIdSignInEvents",
+    "confidence": "high",
+    "bidirectional": false,
+    "closest_equivalent": false,
+    "notes": "XDR-native only. Replaces AADSignInEventsBeta (GA Dec 9 2025). Requires Entra ID P2. Interactive+non-interactive in one table.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-entraidsigninevents-table"
+  },
+  {
+    "sentinel": null,
+    "xdr": "EntraIdSpnSignInEvents",
+    "confidence": "high",
+    "bidirectional": false,
+    "closest_equivalent": false,
+    "notes": "XDR-native only. Service principal and managed identity sign-ins. Replaces AADSpnSignInEventsBeta (GA Dec 9 2025). Requires Entra ID P2.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-changes#november-2025"
+  },
+  {
+    "sentinel": "IdentityInfo",
+    "xdr": "IdentityInfo",
+    "confidence": "high",
+    "bidirectional": true,
+    "closest_equivalent": false,
+    "notes": "Exists in BOTH universes but with different columns. XDR version is unified (includes UEBA fields when Sentinel+UEBA enabled). SourceProvider column renamed to IdentityEnvironment in XDR (May 2025). After portal onboarding, Advanced Hunting uses the XDR version.",
+    "provenance": "https://learn.microsoft.com/defender-xdr/advanced-hunting-identityinfo-table"
+  }
+]

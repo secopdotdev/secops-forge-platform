@@ -1,0 +1,2 @@
+shared/addons/registry.py	path	discovery loader: targets are every *_addon.py under ADDON_ROOTS; contract-tested by tests/test_addon_contract.py
+shared/pim_engine.py	_ENGINE_PATH	importlib bridge to the hyphenated PIM CLI

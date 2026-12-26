@@ -1,0 +1,14 @@
+{
+  "id": "devicefileevents-xdr-to-sentinel",
+  "description": "DeviceFileEvents is XDR-native with no Sentinel equivalent. Verdict UNSUPPORTED with WARNING.",
+  "from": "xdr",
+  "to": "sentinel",
+  "input": "DeviceFileEvents | where FileName == 'evil.exe'",
+  "expected_verdict": "UNSUPPORTED",
+  "expected_substrings": [
+    "// VERDICT: UNSUPPORTED",
+    "// WARNING:",
+    "DeviceFileEvents"
+  ],
+  "runnable": false
+}

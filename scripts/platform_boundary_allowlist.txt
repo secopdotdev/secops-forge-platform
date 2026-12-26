@@ -1,0 +1,23 @@
+shared/http.py	the single httpx client factory, retry and header helpers
+shared/auth.py	MSAL token cache and confidential/public apps
+shared/pagination.py	guarded paginators; sole owner of the continuation keys
+shared/errors.py	re-exports httpx exception/types so callers never import httpx
+shared/config.py	credential/env resolution primitives (resolve_app_credentials, getenv_required)
+shared/sentinel.py	Log Analytics query transport wrapped by SentinelClient; its retry_send patch target is pinned by tests/test_retry_send_adoption.py
+shared/log_redact.py	matches 'Bearer ' only to redact it
+shared/platform/**	platform clients and the resolver
+run.py	bootstrap entry point (urllib.request health probes, httpx)
+server.py	server entry point (urllib.request health probes, httpx)
+utilities/arm-ro-bundle.py	X-2 bootstrap/vault tooling
+utilities/arm-ro-bundle-group.py	X-2 bootstrap/vault tooling
+utilities/arm-rw-bundle-group.py	X-2 bootstrap/vault tooling
+utilities/make-rw-bundle.py	X-2 bootstrap/vault tooling
+utilities/rotate-ro-bundle-password.py	X-2 bootstrap/vault tooling
+utilities/azure-pim-env-import.py	X-2 bootstrap/vault tooling
+kpi-reporting/netbox-ipam-export.py	X-3a / N-1: internal CMDB, not a security platform; Token auth, RO; Logs Ingestion DCE/DCR with the auto_rw identity
+kpi-reporting/netbox-sentinel-push.py	X-3a / N-1: internal CMDB, not a security platform; Token auth, RO; Logs Ingestion DCE/DCR with the auto_rw identity
+kpi-reporting/netbox_ipam_export_addon.py	X-3a / N-1: internal CMDB, not a security platform; Token auth, RO; Logs Ingestion DCE/DCR with the auto_rw identity
+kpi-reporting/netbox_sentinel_push_addon.py	X-3a / N-1: internal CMDB, not a security platform; Token auth, RO; Logs Ingestion DCE/DCR with the auto_rw identity
+shared/netbox.py	X-3a / N-1: internal CMDB, not a security platform; Token auth, RO; Logs Ingestion DCE/DCR with the auto_rw identity
+query_runner/providers/_standalone.py	X-3: runs where shared/ is absent
+scripts/check_platform_boundary.py	the checker's own rule literals

@@ -1,0 +1,15 @@
+{
+  "id": "signinlogs-to-xdr",
+  "description": "SigninLogs -> EntraIdSignInEvents (non-identity rename, column rename ResultType->ErrorCode, type change string->int). Verdict APPROXIMATE.",
+  "from": "sentinel",
+  "to": "xdr",
+  "input": "SigninLogs | where ResultType == 0",
+  "expected_verdict": "APPROXIMATE",
+  "expected_substrings": [
+    "// VERDICT: APPROXIMATE",
+    "EntraIdSignInEvents",
+    "ErrorCode",
+    "// WARNING:"
+  ],
+  "runnable": true
+}

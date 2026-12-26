@@ -1,0 +1,95 @@
+# =============================================================================
+# config.toml — generic, NON-customer defaults (tier 3). Tracked in git.
+#
+# Precedence (highest wins): .env.7z/keyring (authoritative; secrets + customer
+# values) > .env (plaintext tunables) > THIS FILE > code dataclass defaults.
+#
+# RULE: this file holds only GENERIC defaults that are identical across every
+# customer/tenant (commercial-cloud base URLs, default scopes, intervals, page
+# sizes). It MUST NEVER contain a real tenant ID, workspace ID, client ID, or
+# any customer-specific value — those are vault-authoritative (.env.7z).
+# A per-customer base_url override lives in .env.7z and wins over the default
+# below at runtime.
+# =============================================================================
+
+[poll]
+interval_seconds        = 60
+min_interval_seconds    = 30
+max_interval_seconds    = 600
+
+[hunt]
+row_limit               = 200
+
+[netbox]
+page_size               = 100
+
+[defender]
+scope                   = "https://security.microsoft.com/.default"
+base_url                = "https://api.security.microsoft.com/api"
+# MDVM/MDE vuln + score APIs need the legacy securitycenter token audience (host != audience).
+vuln_scope              = "https://api.securitycenter.microsoft.com/.default"
+
+[pim]
+anti_thrash_minutes     = 5
+recovery_hours          = 6
+rolling_429_window_hours = 1
+# Entra role activated first to gain RoleEligibilitySchedule.Read.Directory
+# before eligibility discovery runs. Default: Global Reader.
+bootstrap_role_def_id   = "f2ef992c-3afb-46b9-b7cf-a126ee74c451"
+# Role display names or role definition IDs to skip during activation.
+# The bootstrap role is always excluded implicitly, regardless of this list.
+# Per-machine overrides belong in config.local.toml (gitignored).
+skip_roles              = []
+# Seconds to wait between consecutive HTTP requests during activation.
+# Set to 0 to disable staggering (default).  Auto-incremented by 60 s when
+# 3 or more HTTP 429 responses occur in a single run (unless AZURE_PIM_REQUEST_DELAY
+# is set in env, which disables auto-bump).  Persisted to config.local.toml.
+request_delay_seconds   = 0
+
+# ── Daily schedule (opt-in; disabled by default) ──────────────────────────────
+# To enable, set schedule_enabled = true in config.local.toml (or via PIM page /
+# run.ps1 --setup-schedule) — do NOT enable here in the tracked config.toml, to
+# keep the shared default safe.
+#
+# SECURITY NOTE: daily auto-activation partially erodes PIM's JIT benefit: your
+# privileged roles are active every day whether or not you need them, so anyone who
+# takes over the session or machine gets them too.  Enable it only if your policy
+# allows that.  Scope is "all eligible roles in the enabled planes"; per-role
+# scoping is not supported (skip_roles above excludes named roles).
+#
+# Auth reality: the scheduled run reuses the user's DPAPI-backed MSAL token
+# cache.  If the machine is powered off at the trigger time, -StartWhenAvailable
+# fires the task at next logon.  Silent auth fails after ~90 days of no runs or
+# after a forced Conditional Access re-auth — the heartbeat detects this within
+# hours and the FORGE UI surfaces a loud warning.
+schedule_enabled        = false
+# Local HH:MM (24-hour) for the daily Windows Scheduled Task trigger.
+schedule_time           = "07:00"
+# Justification string recorded in the Entra PIM audit log for every scheduled run.
+schedule_justification  = "Daily scheduled PIM activation"
+# Planes to activate: "both" | "entra" | "arm"
+#   both  → activate Entra directory roles + Azure resource roles (default)
+#   entra → only Entra directory roles (passes --no-arm to run.py)
+#   arm   → only Azure resource roles  (passes --no-entra to run.py)
+schedule_planes         = "both"
+
+[http]
+connect_timeout_seconds = 10
+read_timeout_seconds    = 30
+max_retries             = 3
+
+[proxy]
+# Workstation-specific values belong in config.local.toml, not here.
+https_proxy             = ""
+ca_bundle               = ""
+
+[mail]
+# Blank schema only. Real mailboxes belong in config.local.toml (gitignored).
+# Validated by shared.config.load_mail_config; unknown keys and modes fail loud.
+# default_sender = "default"   # name of a profile under [mail.senders]
+# max_recipients = 25          # 1..500
+# [mail.senders.default]
+# mode          = "auto"       # auto (app if the app holds Mail.Send, else user) | app | user
+# mailbox       = ""           # sender mailbox (user/auto)
+# mailboxes     = []           # allowed mailboxes (app mode)
+# auth_username = ""           # signed-in account hint
